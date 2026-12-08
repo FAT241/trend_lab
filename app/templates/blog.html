@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Bản tin AI · Trend Lab{% endblock %}
+{% macro metrics_card(post) -%}
+<div class="cover-metrics" data-cover-post="{{ post.id }}">
+  {% if post.metrics.videos > 1 %}<small>Tổng của {{ post.metrics.videos }} video</small>{% endif %}
+  <dl>{% for key,label in [('views','Lượt xem'),('likes','Lượt thích'),('comments','Bình luận')] %}
+    <div><dt>{{ label }}</dt><dd data-counter="{{ key }}">{{ post.metrics[key]|number }}</dd></div>
+  {% endfor %}</dl>
+</div>
+{%- endmacro %}
+{% block content %}
+<div class="page-heading" data-enter><div class="blog-heading"><p class="eyebrow">TREND LAB JOURNAL</p><h1>Đọc tín hiệu. Hiểu xu hướng<span class="heading-dot">.</span></h1><p>Những góc nhìn từ dữ liệu YouTube, được tổng hợp bằng AI cục bộ và đi kèm nguồn để bạn kiểm chứng.</p></div><a class="button secondary" href="/">{{ icon('pulse') }} Xem tín hiệu mới</a></div>
+<div class="blog-toolbar"><div class="blog-tabs" aria-label="Lọc bản tin"><button class="active" data-blog-filter="all" aria-pressed="true">Tất cả bản tin</button><button data-blog-filter="rising" aria-pressed="false">Đang tăng</button><button data-blog-filter="falling" aria-pressed="false">Đang giảm</button></div><label class="search-field blog-search">{{ icon('search') }}<span class="sr-only">Tìm bài viết</span><input id="blog-search" type="search" placeholder="Tìm trên trang này…"></label></div>
+<p class="fine-print" id="blog-update-status" aria-live="polite">Tự kiểm tra bài mới mỗi 30 giây · Bài mới nhất ở đầu.</p>
+<div id="blog-feed" data-latest-post-id="{{ posts[0].id if posts else '' }}">
+{% if posts %}
+{% set featured=posts[0] %}
+<article class="featured-post filter-post" data-state="{{ featured.state }}" data-title="{{ featured.title }}">
+  <a class="cover-link {{ 'video-cover' if featured.cover_source else 'cover-theme-' ~ featured.cover_theme }}" href="/blog/{{ featured.slug }}" tabindex="-1" aria-hidden="true">{% if featured.cover_source %}<img class="cover-backdrop" src="{{ featured.cover }}" alt="" aria-hidden="true">{% endif %}<img src="{{ featured.cover }}" alt="" width="1536" height="1024" fetchpriority="high"><span class="cover-topic">{{ featured.topic }}</span><span class="cover-credit">{{ 'Ảnh video · @' ~ featured.cover_source.author if featured.cover_source else 'Minh họa AI' }}</span></a>
+  <div class="featured-copy"><div class="post-kicker">{{ 'BẢN TIN NỔI BẬT' if page_no==1 else 'BẢN TIN' }} <i class="editorial-dot"></i> AI LOCAL</div><h2><a href="/blog/{{ featured.slug }}">{{ featured.title }}</a></h2><p>{{ featured.summary }}</p>{{ metrics_card(featured) }}<div class="post-meta"><span>{{ featured.published_at|localtime }}</span><span>·</span><span>{{ featured.read_minutes }} phút đọc</span></div><a class="button" href="/blog/{{ featured.slug }}">Đọc bài viết {{ icon('chevron') }}</a></div>
+</article>
+<div class="section-heading"><div><h2>Góc nhìn mới nhất</h2><p>Từ chủ đề được theo dõi đến căn cứ phía sau các con số.</p></div><span class="tiny-tag">{{ posts|length }} BẢN TIN</span></div>
+<div class="post-grid">
+{% for post in posts[1:] %}<article class="post-card filter-post" data-state="{{ post.state }}" data-title="{{ post.title }}"><a href="/blog/{{ post.slug }}" class="cover-link {{ 'video-cover' if post.cover_source else 'cover-theme-' ~ post.cover_theme }}" tabindex="-1" aria-hidden="true">{% if post.cover_source %}<img class="cover-backdrop" src="{{ post.cover }}" alt="" aria-hidden="true" loading="lazy">{% endif %}<img src="{{ post.cover }}" width="1536" height="1024" loading="lazy" alt=""><span class="cover-topic">{{ post.topic }}</span><span class="cover-credit">{{ 'Ảnh video · @' ~ post.cover_source.author if post.cover_source else 'Minh họa AI' }}</span></a><div class="post-card-copy"><div class="post-kicker">{{ "BÀI LƯU TRỮ · PHIÊN BẢN CŨ" if post.legacy else "GÓC NHÌN TỪ DỮ LIỆU" }}</div><h2><a href="/blog/{{ post.slug }}">{{ post.title }}</a></h2><p>{{ post.summary }}</p>{{ metrics_card(post) }}<div class="post-meta"><time>{{ post.published_at|localtime }}</time><span>· {{ post.read_minutes }} phút đọc</span></div></div></article>{% endfor %}
+</div><p id="blog-empty" class="chart-empty" hidden>Không có bản tin phù hợp. Thử một từ khóa hoặc bộ lọc khác.</p>
+{% else %}<section class="panel empty"><h2>Chờ câu chuyện có đủ căn cứ</h2><p>Bản tin sẽ xuất hiện sau khi có dữ liệu đủ điều kiện và AI hoàn tất bài viết. Bạn có thể xem tiến trình trong nhật ký.</p><a class="button" href="/logs">Xem tiến trình</a></section>{% endif %}
+{% include 'pager.html' %}
+</div>
+<p class="blog-footnote">{{ icon('eye') }}Ảnh bìa video lấy từ nguồn YouTube được dẫn trong bài. Bài chưa có ảnh nguồn dùng minh họa AI có nhãn riêng.</p>
+{% endblock %}
+

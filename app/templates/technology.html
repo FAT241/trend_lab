@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Công nghệ Ubuntu · Trend Lab{% endblock %}
+{% block content %}
+<article class="article"><p class="eyebrow">Nội dung bảo vệ lý thuyết</p><h1>systemd và journald trên Ubuntu</h1><p class="lead">systemd quản lý vòng đời hệ thống; journald lưu nhật ký để truy vết quá trình vận hành.</p>
+<h2>Vai trò của service unit</h2><p>File trend-lab.service yêu cầu Docker và ổ dữ liệu sẵn sàng trước khi khởi chạy Docker Compose. Restart=always và RestartSec=15 giúp gọi lại tiến trình điều phối khi nó thoát. Các container cũng có restart policy riêng.</p><pre>sudo systemctl status trend-lab
+sudo systemctl restart trend-lab
+sudo systemctl enable trend-lab
+systemctl show trend-lab -p ActiveState -p NRestarts</pre>
+<h2>Nhật ký có cấu trúc</h2><p>Mỗi sự kiện ghi thời gian UTC, mức log, worker, mã tác vụ và chi tiết. Cùng một mã tác vụ liên kết được lần nhận việc, lỗi, số lần thử và kết quả. Log stdout đi vào Docker và luồng Compose của systemd; bản ghi ứng dụng cũng được lưu trong PostgreSQL để lọc trên dashboard.</p><pre>sudo journalctl -u trend-lab --since today
+sudo journalctl -u trend-lab -f
+cd /mnt/new_images/trend-lab
+docker compose logs --tail 100 crawler-1</pre>
+<h2>Phục hồi khác với không gián đoạn</h2><p>Tự restart không bảo đảm hệ thống luôn sẵn sàng. PostgreSQL vẫn là điểm tập trung. Hàng đợi lưu bền vững và lease của tác vụ giúp worker khác nhận lại việc chưa hoàn tất. Worker cũ không được ghi kết quả khi lease đã bị thay thế.</p>
+<h2>Bài thử khi bảo vệ</h2><ol><li>Cho hai worker cùng xử lý các tác vụ thật và kiểm tra worker_id trong database.</li><li>Dừng một worker khi đang có tác vụ; kiểm tra lease hết hạn và worker khác nhận lại đúng mã tác vụ.</li><li>Khởi động lại service; kiểm tra số mẫu và bài viết cũ vẫn còn.</li><li>Xem log lỗi và kết quả retry của cùng tác vụ; đối chiếu heartbeat trên dashboard.</li><li>Khôi phục một bản backup vào database kiểm thử rồi so sánh số bản ghi.</li></ol>
+<h2>Giới hạn khi treo dài hạn</h2><p>Máy thật phải bật, không sleep và còn kết nối mạng. VM cần tự khởi động hoặc được bật lại. AI chạy trên GPU của máy thật, còn Ubuntu điều phối thu thập và xuất bản. Khi AI ngừng, tác vụ chờ hoặc thử lại; không thay bằng bài do mẫu cố định giả làm AI.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,33 @@
+ẢNH BÌA TỪ VIDEO TIKTOK
+
+Crawler đọc trường video.cover (dự phòng originCover) trong cùng dữ liệu công khai
+của video đã xác minh ID. Không chọn ảnh từ video không có trong nguồn dẫn của bài.
+Ảnh được lưu trong bảng video_media ở PostgreSQL, có URL gốc, URL video, tác giả,
+thời điểm lấy và SHA-256. Backup DB bao gồm ảnh; không cần mount ổ ghi cho crawler.
+Web chỉ phục vụ ảnh đã lưu qua /media/videos/<video_id>, không tải ảnh theo URL do
+khách gửi. CSP giữ img-src self; trình duyệt không phụ thuộc URL CDN có hạn.
+
+Chỉ nhận HTTPS ở host CDN TikTok được cho phép, kiểm tra IP công khai và từng bước
+chuyển hướng; tối đa 2 MB, chỉ JPEG/PNG/WebP theo dấu hiệu định dạng, không SVG/HTML.
+Lưu một ảnh thành công mỗi video, không tải lại ảnh trong mọi chu kỳ. Lỗi tải ảnh
+không làm thất bại mẫu dữ liệu; chờ sáu giờ trước lần thử tiếp, vẫn có minh họa dự phòng.
+
+Blog và bài chi tiết ưu tiên ảnh video có dẫn nguồn trong chính bài. Ảnh dọc hiện
+đầy đủ ở lớp chính; lớp nền dùng chính ảnh đó làm mờ bằng CSS để lấp khoảng trống.
+Có ghi tác giả và liên kết TikTok. Bài chỉ có hashtag/chưa lấy được ảnh giữ minh họa
+AI có nhãn; không gắn một ảnh không liên quan cho đủ hình.
+
+Lấy ảnh cho bài đã có: docker compose run --rm --no-deps web python -m app.cache_covers
+Lệnh chỉ lấy cho video thực sự được các bài hiện có dẫn nguồn. Các video mới được
+crawler tự lưu ảnh trong lượt đọc trang video tiếp theo.
+
+Xác minh thực tế
+Ảnh bìa video 7700289311773592840 đã tải thành công: JPEG 94.177 byte.
+17 kiểm thử lõi qua, bao gồm ID video, chặn host nội bộ, chuyển hướng và giới hạn ảnh.
+
+Ảnh chỉ là ảnh bìa đại diện do TikTok cung cấp, không chứng minh toàn bộ nội dung video.
+Các bản tin tương lai tự ưu tiên ảnh của video nằm trong danh sách nguồn của bài.
+
+Kiểm tra bàn giao: endpoint ảnh trả JPEG, cache một ngày, ETag/304 hoạt động;
+trang blog và bài hiển thị ảnh đúng video. 17 unit tests và API integration qua.
+Đã xem ảnh chụp desktop và bài trên màn hình 390px.

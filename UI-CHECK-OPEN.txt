@@ -1,0 +1,211 @@
+KIỂM TRA THIẾT KẾ TỰ ĐỘNG
+Ngày 29/11/2026; kết quả lần 3: GATE OPEN 51; không phải PASS.
+Bộ kiểm tra được thiết kế cho trang marketing; nhiều yêu cầu về hero/section/ảnh không áp dụng trực tiếp cho dashboard.
+Sau lần này đã chỉnh thêm màu chữ, focus và xuống dòng tiêu đề bảng ở 320px; không tuyên bố các chỉnh sửa đó làm gate PASS.
+Không dùng waiver và không chỉnh mã checker.
+Danh sách phát hiện tại thời điểm kiểm tra:
+
+hero-fill
+main#main > div.insight-band "Đã nhận được dữ liệu video gần đây Lấy m"
+the next section shows on the first screen: it starts at 227px on a 900px screen (the hero ends at 203px)
+
+flush
+main#main > div.page-heading > div:nth-of-type(1) > p:nth-of-type(2) "Theo dõi tín hiệu, đọc dữ liệu và tìm nh"
+its last line sits 2px above the rule on top of div.insight-band
+
+flush
+main#main > div.metrics > div.metric:nth-of-type(1) "Nội dung theo dõi 12 Video và hashtag đư"
+its first line sits 0px under the top edge of div.metrics, where the ground changes
+
+flush
+div.dashboard-grid > section.panel.activity-panel > div.chart-foot > span:nth-of-type(1) "Khoảng trống thể hiện không có mẫu được "
+its last line sits -392px above the rule on top of section.panel.distribution-panel
+
+flush
+button#expand-topics "Xem thêm chủ đề"
+its button sits -647px above the rule on top of section.panel.workers-panel
+
+flush
+main#main > section.editorial-strip > img "img: Minh họa biên tập trừu tượng về sự "
+its first line sits 1px under the top edge of section.editorial-strip, where the ground changes
+
+nav
+(the first screen)
+no nav bar across the top of the first screen (a header with the brand, the section links and the main action)
+
+no-visual
+section#topics "Chủ đề đáng chú ý"
+no picture, effect or mock in this section; a feature section needs a visual
+
+no-visual
+main#main > div.dashboard-grid > section.panel.ranking-panel "So sánh điểm chủ đề"
+no picture, effect or mock in this section; a feature section needs a visual
+
+card-visual
+main#main > div.metrics "Nội dung theo dõi 12 Video và hashtag đư"
+4 cards hold only text: no picture, icon, UI fragment or effect in any of them
+
+copy-headings
+section.panel.distribution-panel > div.section-heading > div > h2 "Tín hiệu chủ đề"
+"Tín hiệu chủ đề" names no product, part, place or section (5 headings like it; at most one brand line per page) (and 4 more like it: "Phân chia công việc", "So sánh điểm chủ đề", "Sức khỏe hệ thống", "Dữ liệu có câu chuyện ri")
+
+heading-scale
+main#main > section.editorial-strip > div > h2 "Dữ liệu có câu chuyện riêng."
+h2 headings in 2 sizes, 17px ("Nhịp thu thập dữ liệu") to 28px (x1.65)
+
+heading-scale
+main#main > div.metrics > div.metric:nth-of-type(1) > strong "12"
+the figure "12" is set at 32px, larger than the section headings (h2 28px); 3 more like it
+
+text-contrast
+div.app-layout > header.topbar > div.breadcrumb > span.breadcrumb-divider "/"
+a caption, label or muted line in #687d8c on #ffffff reads 4.29:1 (needs 4.5:1)
+
+text-contrast
+div#time-filter > button:nth-of-type(1) "6 giờ"
+a caption, label or muted line in #6d7b88 on #f2f5f7 reads 3.96:1 (needs 4.5:1); 2 like it, like "7 ngày"
+
+text-contrast
+table.trend-table > thead > tr > th:nth-of-type(1) "Chủ đề"
+a caption, label or muted line in #7a8995 on #ffffff reads 3.6:1 (needs 4.5:1); 5 like it, like "Điểm xu hướng", "Trạng thái", "Biến động"
+
+text-contrast
+tbody#trends-table > tr:nth-of-type(1) > td:nth-of-type(3) > span.signal.flat "Không đổi"
+a caption, label or muted line in #557da7 on #edf3fa reads 3.85:1 (needs 4.5:1); 5 like it, like "Không đổi", "Không đổi", "Không đổi"
+
+text-contrast
+tbody#trends-table > tr:nth-of-type(2) > td:nth-of-type(3) > span.signal.falling "Đang giảm"
+a caption, label or muted line in #b16638 on #fcf0e9 reads 3.89:1 (needs 4.5:1)
+
+text-contrast
+tbody#trends-table > tr:nth-of-type(2) > td.growth.falling "-8,72% theo ngày"
+a caption, label or muted line in #b16b46 on #ffffff reads 4.15:1 (needs 4.5:1)
+
+section-gaps
+main#main > div.dashboard-grid > section.panel.distribution-panel / section#topics
+85px between these sections, +70% against the median 50px
+
+section-gaps
+main#main > div.dashboard-grid > section.panel.workers-panel / main#main > div.dashboard-grid > section.panel.ranking-panel
+207px between these sections, +314% against the median 50px
+
+field-label
+select#state-filter
+a select[type=select-one] without a label you can see: its <label> is hidden
+
+focus-visible
+a.skip "Đến nội dung chính"
+Tab stop 1, a "Đến nội dung chính": its focus change is faint: 2.93:1 against the ground, 3:1 needed
+
+focus-visible
+button#refresh-dashboard "Cập nhật"
+Tab stop 10, button "Cập nhật": its focus change is faint: 2.93:1 against the ground, 3:1 needed
+
+focus-visible
+main#main > div.page-heading:nth-of-type(1) > div.page-actions:nth-of-type(2) > a.button "Xuất dữ liệu"
+Tab stop 11, a "Xuất dữ liệu": its focus change is faint: 2.93:1 against the ground, 3:1 needed
+
+focus-visible
+main#main > div.insight-band:nth-of-type(2) > a "Xem dữ liệu"
+Tab stop 12, a "Xem dữ liệu": its focus change is faint: 2.81:1 against the ground, 3:1 needed
+
+moment-none
+(the page)
+a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)
+
+hero-screen
+main#main > div.page-heading "TRẠM QUAN SÁT XU HƯỚNGNhịp chuyển động c"
+the hero ends at 203px on a 900px screen, 697px above the fold: it ends at the fold, 1px either way (SR-1)
+
+hero-screen
+main#main > div.insight-band "Đã nhận được dữ liệu video gần đâyLấy mẫ"
+673px of the next section shows on the first screen (from 227px on a 900px screen): nothing below the hero shows at load (SR-1)
+
+section-height
+div.app-layout > footer.shell.footer "Trend Lab · Dữ liệu công khai từ TikTokP"
+the section is 58px tall (0.1 screens), 843px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)
+
+section-height
+main#main > div.insight-band "Đã nhận được dữ liệu video gần đâyLấy mẫ"
+the section is 78px tall (0.1 screens), 822px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)
+
+section-air
+main#main > div.dashboard-grid / main#main > section.editorial-strip
+52px of air between the content of these two sections: 128-480px (64-600px WARN) (every gap out of the band at 1440px, top to bottom: 69px after "Đã nhận được dữ liệu", 72px after "Nội dung theo dõi 12", 52px after "Nhịp thu thập dữ liệ") (SR-3)
+
+one-section
+main#main > section.editorial-strip > div > h2 "Dữ liệu có câu chuyện riêng."
+the screen at scroll 1521px (the top of section 5) shows 272px of section 5 and the heading of section 5 whole and the content of 2 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)
+
+one-heading
+section.panel.distribution-panel > div.section-heading > div > h2 "Tín hiệu chủ đề"
+the section holds 6 h2 headings: one per section, first in its .wrap (SR-5)
+
+one-heading
+main#main > section.editorial-strip > div > h2 "Dữ liệu có câu chuyện riêng."
+headings of two sections show whole on one screen at 5 of 31 scroll positions (16.1%; at scroll 1300, 1350, 1400, 1450px), here with "So sánh điểm chủ đề": at most 3% on a desktop (SR-5)
+
+container-edges
+main#main > div.insight-band "Đã nhận được dữ liệu video gần đâyLấy mẫ"
+the content of section 2 runs 333px from the left and 53px from the right (read from its outermost blocks: no .wrap): the page's container starts at 264px; 333 and 53px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)
+
+container-edges
+main#main > div.page-heading "TRẠM QUAN SÁT XU HƯỚNGNhịp chuyển động c"
+the content of section 1 runs 264px from the left and 32px from the right (read from its outermost blocks: no .wrap): 264 and 32px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 5 more like it: "Nội dung theo dõi 12Vide", "Nhịp thu thập dữ liệuSố ", "TỪ TÍN HIỆU ĐẾN BẢN TIND") (SR-6)
+
+container-edges
+a.skip "Đến nội dung chính"
+a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+
+container-edges
+aside#sidebar "× trendlabSocial intelligence TLKhông gi"
+a <aside> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (and 7 more like it: "Không gian làm việc/Tổng", "TRẠM QUAN SÁT XU HƯỚNGNh", "Đã nhận được dữ liệu vid") (SR-6)
+
+container-edges
+main#main > div.insight-band > div.band-icon
+a box runs 285-319px, outside the container lines of section 2 at 333-1387px: full width is for background layers and grounds only (SR-6)
+
+container-edges
+section.panel.distribution-panel > div.section-heading > div > h2 "Tín hiệu chủ đề"
+the h2 starts 781px right of the container's left: every h1 and h2 starts on it, 2px either way (SR-6)
+
+container-edges
+section.panel.workers-panel > div.section-heading > div > h2 "Phân chia công việc"
+the h2 starts 781px right of the container's left: every h1 and h2 starts on it, 2px either way (and 7 more like it: "Sức khỏe hệ thống", x 296, "Dữ liệu có câu chuyện ri") (SR-6)
+
+container-edges
+main#main > div.dashboard-grid > section.panel.activity-panel "Nhịp thu thập dữ liệuSố mẫu ghi nhận the"
+a box over half the container wide runs 264-999px, not on the container's lines at 264-1408px (and 2 more like it: "Chủ đề đáng chú ýĐiểm tổ", "So sánh điểm chủ đề8 chủ") (SR-6)
+
+row-lines
+div#ranking-chart > div.bar-list "#taobaohaul70#xuhuong121270#ordertaobao7"
+a row of 2 items: its first item starts at 288px, the container's left line at 264px; its last item ends at 975px, the container's right line at 1408px (2px either way) (SR-7)
+
+flush
+button#refresh-dashboard "Cập nhật"
+its button sits 0px above the lower edge of div.page-heading, where the ground changes to div.insight-band
+
+flush
+main#main > div.metrics > div.metric:nth-of-type(3) "Mẫu trang video 329 Bộ đếm đọc trực tiếp"
+its last line sits 0px above the lower edge of div.metrics, where the ground changes to section.panel.activity-panel
+
+no-visual
+main#main > div.dashboard-grid > section.panel.workers-panel "Phân chia công việc"
+no picture, effect or mock in this section; a feature section needs a visual
+
+no-visual
+main#main > div.dashboard-grid > section.panel.queue-panel "Sức khỏe hệ thống"
+no picture, effect or mock in this section; a feature section needs a visual
+
+collide
+table.trend-table > thead > tr > th:nth-of-type(2) "Điểm xu hướng"
+the words "Điểm xu hướng" lie over "Trạng thái": two lines in one place
+
+off-viewport
+aside#sidebar "× trendlab Social intelligence TL Không "
+at 320px wide it runs 245px past the screen's left edge (cut there: the page clips what runs past it)
+
+container
+page
+no .wrap
+

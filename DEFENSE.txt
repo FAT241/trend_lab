@@ -1,0 +1,71 @@
+ĐỀ CƯƠNG BẢO VỆ VÀ PHÂN CÔNG BẢN HIỆN TẠI
+
+Sản phẩm: hệ thống thu thập dữ liệu TikTok phân tán trên Ubuntu Server,
+theo dõi tín hiệu xu hướng và tự xuất bản bản tin bằng AI cục bộ.
+
+1. Bài toán và phạm vi
+Nguồn thật là Creative Center và trang video TikTok công khai. Không tạo tương tác.
+Khám phá video theo lượt xem, tỷ lệ tương tác và tỷ lệ xem sáu giây, cửa sổ 7/30 ngày.
+Đây là mẫu giới hạn từ nền tảng; không tuyên bố quét hết TikTok.
+Tìm nguồn mới mỗi 15 phút; tối đa 5 video ưu tiên được lên lịch lấy mẫu mỗi 2 phút; thời gian lấy mẫu khác thời gian TikTok cập nhật nguồn.
+
+2. Kiến trúc
+Ubuntu VM: PostgreSQL, scheduler, crawler-1/2, web, writer, notifier, backup.
+Windows: Ollama dùng RTX 4060, kết nối qua adapter VMware riêng.
+Mỗi dịch vụ có cấu hình độc lập. Docker Compose quản lý triển khai một máy.
+PostgreSQL vừa lưu dữ liệu vừa làm hàng đợi có lease, không cần thêm Redis.
+Khi chuyển nhiều máy, worker nhận việc từ database qua LAN/VPN được giới hạn.
+
+3. Công nghệ Ubuntu chọn trình bày
+systemd: unit, Requires/After/Wants, boot target, Restart, ExecStart/ExecStop.
+journald: log tập trung, journalctl theo unit/thời gian, stdout/stderr.
+Phân biệt restart dịch vụ với khôi phục tác vụ và HA database.
+Docker restart policy không thay thế việc lưu dữ liệu và backup.
+
+4. Phát hiện xu hướng
+Hashtag: biến động chỉ số phổ biến theo ngày. Video: chênh bộ đếm cùng video,
+cùng nguồn, cách ít nhất 90 giây (với lịch theo dõi nhanh 120 giây). Không dùng số lượt xem lớn thay bằng tốc độ tăng.
+Nhãn rising/falling/flat/unmeasured tách khỏi điểm tổng hợp.
+Hai tài khoản độc lập là điều kiện tối thiểu cho tự xuất bản chủ đề từ video.
+Số liệu công khai có thể làm tròn/cache; tăng bộ đếm quan sát được không phải
+phép đo trực tiếp mọi lượt xem. Không đủ dữ liệu thì giữ trạng thái chưa đo được.
+
+5. AI local
+Qwen3:8b qua Ollama, JSON schema, mỗi đoạn dẫn entity_id trong evidence.
+Caption được xem là dữ liệu không đáng tin, không phải chỉ dẫn cho mô hình.
+Kiểm tra cấu trúc, số liệu, nguồn. Bảng số do server dựng từ database.
+Kiểm tra tự động không chứng minh mọi diễn giải của mô hình đều đúng.
+Muốn viết bài sâu về sự kiện phải có thêm ngữ cảnh được xác minh; không bịa từ hashtag.
+
+6. Thực nghiệm
+/report hiển thị số mẫu theo ngày, bộ đếm thay đổi, retry, khoảng cách mẫu.
+Không ghi uptime bằng khoảng từ mẫu đầu đến mẫu cuối.
+Đánh giá thủ công trên mẫu thật qua API evaluations, giữ evidence nguyên bản.
+Precision chỉ tính trong mẫu được gán nhãn; không công bố recall khi thiếu ground truth.
+Gán nhãn ít nhất 30 trường hợp đa dạng sau khi có lịch sử: tăng, giảm, không đổi,
+thiếu mẫu, nhiều tác giả, chủ đề generic và dữ liệu nguồn cũ. Ghi cách chọn mẫu.
+Đánh giá bài AI: đúng nguồn, đúng hướng biến động, không bịa ngữ cảnh, không lặp,
+tiếng Việt dễ đọc, có ích cho người đọc. Người trong nhóm chấm và lưu nhận xét.
+
+7. Demo
+ssh fat -> start -> mở dashboard từ link terminal.
+Mở /data, chọn video, đối chiếu URL nguồn và lịch sử.
+Mở /logs, lọc worker/error và theo dõi job_id.
+Cho worker chết giữa tác vụ, chờ lease và xem worker còn lại hoàn thành cùng job_id.
+Mở bài blog và biên nhận ntfy; xem Ollama /api/ps hoặc nvidia-smi để chứng minh GPU.
+Restore backup vào database kiểm thử. Không restore đè dữ liệu chính.
+
+8. Phân công bốn người sau khi chuyển máy
+Người 1: Ubuntu, network, systemd, database/queue, backup/restore.
+Người 2: khám phá TikTok, crawler, kiểm tra dữ liệu, retry/rate limit.
+Người 3: xu hướng, đánh giá thủ công, AI local, chất lượng bản tin.
+Người 4: blog/dashboard, API quản trị, ntfy, tổng hợp báo cáo.
+Mỗi người viết phần mình và minh chứng chạy; tích hợp và diễn tập làm chung.
+
+9. Chưa thể kết luận trước thực nghiệm
+Chưa đạt minh chứng 2–3 tuần ngay ngày cài đặt.
+Chưa có cụm bốn máy thật. Chưa có benchmark độ chính xác độc lập.
+Không cần thuê cloud; không dùng bot Telegram của Codex cho đồ án.
+Telegram/Docker Hub/Cloudflare cần tài khoản và phạm vi yêu cầu cụ thể;
+không đưa credential giả và không tính các mục này là đã triển khai.
+

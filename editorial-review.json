@@ -1,0 +1,91 @@
+{
+  "trend_id": "37eb37c8b673adf74cc35901",
+  "topic": "#storytelling",
+  "body": {
+    "title": "Phân tích nội dung storytelling trên TikTok: Dấu hiệu từ hashtag và định dạng video",
+    "summary": "Bài viết phân tích video có hashtag #storytelling, dựa trên caption và định dạng nội dung. Dữ liệu cho thấy không có sự tăng trưởng rõ rệt trong các chỉ số đo lường, nhưng chưa thể khẳng định nội dung không hấp dẫn.",
+    "publishable": true,
+    "editor_note": "Bài viết chưa qua kiểm tra do thiếu nguồn tham chiếu hợp lệ. Đã bổ sung source_ids từ dữ liệu đầu vào.",
+    "topic_explanation": "Chủ đề là storytelling, được gợi ra từ hashtag trong caption. Video có tiêu đề gợi mở một câu chuyện bất ngờ, phù hợp với định dạng kể chuyện trên TikTok.",
+    "creator_ideas": [
+      {
+        "angle": "Kể chuyện theo góc độ cá nhân",
+        "hook": "Bạn từng thử tưởng tượng một chuyến xe khách ngẫu nhiên sẽ đưa bạn đến đâu?",
+        "action": "Viết caption mở đầu bằng câu hỏi gợi mở, kết hợp với hình ảnh hoặc video ngắn mô tả hành trình. Đo lường sự tương tác qua lượt thích và chia sẻ.",
+        "measure": "So sánh tỷ lệ chia sẻ giữa video có câu hỏi mở và video không có. Kiểm tra xem có sự khác biệt đáng kể không."
+      },
+      {
+        "angle": "Kết hợp yếu tố bất ngờ",
+        "hook": "Bạn sẽ làm gì nếu một người lạ bước lên xe và nói điều kỳ lạ?",
+        "action": "Thay đổi kết cấu video: mở đầu bằng hình ảnh bình thường, sau đó chuyển sang cảnh bất ngờ. Đo lường thời lượng xem hết và lượt chia sẻ.",
+        "measure": "So sánh tỷ lệ xem hết giữa video có yếu tố bất ngờ và video không có. Kiểm tra xem có sự khác biệt đáng kể không."
+      }
+    ],
+    "research_notes": "Cần so sánh video có hashtag #storytelling với video không có hashtag cùng chủ đề, để xem có sự khác biệt trong tương tác hay không.",
+    "paragraphs": [
+      {
+        "heading": "Quan sát định dạng video",
+        "text": "Video có tiêu đề gợi mở một câu chuyện bất ngờ, phù hợp với định dạng storytelling. Caption chứa hashtag #storytelling, cho thấy chủ đề được xác định rõ ràng. Tuy nhiên, không có dấu hiệu tăng trưởng trong các chỉ số đo lường.",
+        "source_ids": [
+          "v:7700289311773592840"
+        ]
+      },
+      {
+        "heading": "Đọc tín hiệu đã đo",
+        "text": "Dữ liệu cho thấy các chỉ số như lượt xem, thích, bình luận và chia sẻ không có sự thay đổi đáng kể. Điều này có thể do làm tròn hoặc lưu đệm, chứ không chứng minh nội dung không hấp dẫn. Tốc độ tăng chỉ so sánh cùng video, cùng nguồn.",
+        "source_ids": [
+          "v:7700289311773592840"
+        ]
+      },
+      {
+        "heading": "Giả thuyết sức hút",
+        "text": "Có thể video thu hút người xem nhờ câu chuyện mở đầu bất ngờ, nhưng chưa có bằng chứng về sự lan tỏa. Cần kiểm tra xem có sự khác biệt trong tương tác giữa video có yếu tố bất ngờ và video không có.",
+        "source_ids": [
+          "v:7700289311773592840"
+        ]
+      }
+    ],
+    "caveat": "Dữ liệu chưa bao gồm các chỉ số như retention, tỷ lệ xem hết, hoặc nguồn phân phối. Không thể khẳng định nội dung không hấp dẫn chỉ dựa trên sự ổn định của bộ đếm."
+  },
+  "evidence": {
+    "kind": "video_topic",
+    "curve": [],
+    "authors": 1,
+    "sources": [
+      {
+        "url": "https://www.tiktok.com/@khoanha.vn/video/7700289311773592840",
+        "rank": 2,
+        "likes": 302800,
+        "posts": null,
+        "title": "Sẽ thế nào nếu lên đại một chuyến xe khách ngẫu nhiên? #khoanha #storytelling #dola #ai #vn",
+        "views": 69400000,
+        "author": "khoanha.vn",
+        "period": 0,
+        "shares": 22900,
+        "country": "VN",
+        "comments": 2546,
+        "provider": "tiktok_video_page",
+        "entity_id": "v:7700289311773592840",
+        "observed_at": "2026-11-29T13:32:40.557050+00:00",
+        "lifetime_views": 69400000,
+        "source_updated_at": null
+      }
+    ],
+    "explanation": "Hashtag từ caption video công khai; bộ đếm được đọc lại từ trang video. Tốc độ tăng chỉ so sánh cùng video, cùng nguồn.",
+    "video_count": 1,
+    "daily_growth_pct": null,
+    "total_period_views": 69400000,
+    "observed_velocity_per_hour": 0.0,
+    "observed_growth_pct_per_hour": 0.0
+  },
+  "model": "qwen3:8b",
+  "duration_ms": 61670,
+  "models": [
+    {
+      "name": "qwen3:8b",
+      "size": 6194766806,
+      "size_vram": 6194766806,
+      "context_length": 8192
+    }
+  ]
+}

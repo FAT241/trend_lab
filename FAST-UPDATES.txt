@@ -1,0 +1,33 @@
+THEO DÕI NHANH — GẦN THỜI GIAN THỰC
+
+1. Tìm nguồn mới: TikTok Creative Center, mỗi 900 giây; xoay hai nhóm nội dung mỗi lượt.
+2. Theo dõi nhanh: tối đa 5 video công khai, lên lịch mỗi 120 giây. Ưu tiên video trong watchlist đã có mẫu gần đây, rồi thứ hạng và lượt xem. Chỉ lấy từ mẫu thành công trong hai giờ gần nhất.
+3. Nền: tối đa 20 video còn lại mỗi lượt 15 phút, xoay vòng để không bỏ đói video cuối danh sách. Cùng video chỉ giữ một tác vụ chờ/đang chạy. Khi lỗi, giữ thời gian chờ thử lại; không tạo tác vụ mới để vượt backoff.
+4. Giới hạn chung: cách nhau ít nhất 10 giây giữa các yêu cầu nguồn, kể cả nhiều crawler và tải ảnh. Tác vụ nhanh có ưu tiên cao hơn discovery và theo dõi nền. Lịch không phải cam kết hoàn thành đúng 120 giây khi nguồn chậm, lỗi hoặc bị giới hạn.
+5. Khi ghi mẫu: phân tích trong giao dịch hiện tại nếu lấy được khóa điều phối; nếu đang có lượt phân tích khác, scheduler phân tích lại trong tối đa khoảng một phút. NOTIFY sau commit đẩy cập nhật dashboard qua SSE. Trình duyệt có dự phòng đọc API mỗi 30 giây khi kết nối bị gián đoạn.
+6. ntfy: thông báo chủ đề mới hoặc chuyển sang tăng trong mẫu, đạt ngưỡng điểm và có bằng chứng trang video công khai. Tối đa 3 cảnh báo/giờ, cùng chủ đề cách 6 giờ. Chạy riêng với AI và giới hạn bài blog. Không thông báo mọi lần bộ đếm thay đổi. Lưu thời điểm tạo/gửi và biên nhận trong trend_alerts; log trend.alert_sent.
+7. AI viết bài và tải ảnh chạy nền bằng worker riêng. Không đưa các bước này vào đường xử lý nhanh.
+8. Dashboard hiển thị các video ưu tiên và tuổi mẫu thật; thời gian này không phải độ trễ từ lúc TikTok cập nhật bộ đếm. Nguồn công khai có thể làm tròn/lưu đệm, không bảo đảm phát hiện mọi xu hướng TikTok trong hai phút.
+
+Khởi động: ssh fat, sau đó start. Đóng CMD/SSH hoặc Ctrl+C thoát xem log không tắt dịch vụ. Máy host và VM phải tiếp tục chạy, có mạng; systemd và Docker tự khởi động lại tiến trình khi lỗi. Không có dịch vụ có thể chạy khi máy host bị tắt.
+Cấu hình: FAST_POLL_SECONDS=120, FAST_VIDEO_LIMIT=5, BACKGROUND_VIDEO_LIMIT=20; các giới hạn được chặn trong mã nguồn.
+
+THỰC NGHIỆM NGẮN NGÀY 29/11/2026, KHOẢNG 22:03 GMT+7
+- Đã ghi nhận 3 mẫu ưu tiên/video cho đủ 5 video công khai trên VM.
+- Khoảng cách giữa các mẫu ưu tiên: nhỏ nhất 112,88 giây, lớn nhất 150,61 giây. Cửa sổ này có cả lúc cập nhật/recreate container; không phải số liệu treo máy nhiều tuần.
+- Hai cảnh báo thật về #ngonngapthit và #pönnie có biên nhận ntfy. Từ thời điểm ghi tín hiệu đến sent_at: 4,51 và 6,01 giây. Không tính thời gian TikTok cập nhật dữ liệu và không xác nhận thời điểm điện thoại hiển thị.
+- Một sự kiện source.collected qua SSE tới máy host đo được khoảng 0,092 giây tính từ thời điểm phát NOTIFY trước commit; đây là phép đo đơn lẻ, không phải SLA.
+- 24 kiểm thử tự động qua trên PostgreSQL schema cô lập; kiểm tra API, phân quyền, CSV, lịch sử, ảnh bài viết qua. Đã xem giao diện 1440px và 390px.
+- 7 tiến trình ứng dụng có heartbeat online; PostgreSQL và web healthy; systemd active. Có 1 tác vụ nguồn cũ hết lượt thử do thiếu playCount, được giữ trong log/hàng đợi dead. Không điền số liệu thay thế; các video khác tiếp tục chạy.
+- Chưa đo độ ổn định liên tục 2–3 tuần. Tiếp tục xem /report, /logs và xuất CSV để làm báo cáo dài hạn.
+
+CẬP NHẬT XUẤT BẢN VÀ NGUỒN NGÀY 29/11/2026
+Đã bỏ hoàn toàn giới hạn ba bài/ngày. Mỗi 600 giây có thể lên lịch một chủ đề chưa được viết, có caption đủ ngữ cảnh; cùng chủ đề cách ít nhất 6 giờ và nội dung nguồn phải thay đổi. Giữ một job AI đang chờ/chạy, chống trùng caption qua các hashtag, không lấy thay đổi bộ đếm làm bài mới. Bản nháp không đạt kiểm tra vẫn giữ lại.
+Nhóm theo dõi nhanh giữ 10 phút để có nhiều mẫu so sánh, rồi chọn các video ít được theo dõi ưu tiên gần đây. Caption có dấu hiệu tài trợ/quảng cáo rõ không được chọn ưu tiên, không viết bài và không gửi cảnh báo mới; dữ liệu thô vẫn giữ để truy vết. Heuristic chỉ phát hiện dấu hiệu được viết ra, không chứng nhận các video còn lại không có quảng cáo.
+Đã tự xuất bản bài thứ năm bằng qwen3:8b trên GPU; job 2340, khoảng 59,6 giây sinh và kiểm tra; không chèn bài giả để tăng bộ đếm.
+Dữ liệu discovery hiện có nhiều video cũ được nguồn trả lại, không bảo đảm có nội dung mới mỗi chu kỳ. Lần đọc mới không phải video mới; dashboard đã hiện caption, ngày đăng và thời gian đọc bộ đếm riêng.
+Gói cài ba VM phụ nay tải tại cổng 8090 chỉ bind 100.95.10.103 (Tailscale). Mỗi gói có login DB trend_node2/3/4 riêng, không superuser và không có quyền tạo role/database; không có mật khẩu Ubuntu, private key SSH hoặc ADMIN_TOKEN. Không dùng SSH fat để nhận gói nữa.
+
+NGƯỠNG PHÂN LOẠI VIDEO
+Đã thêm app/detection.py và GET /api/detection. Ứng viên cần tuổi <=72 giờ, >=10.000 view, trung bình >=500 view/giờ và tổng tim/bình luận/chia sẻ >=2% lượt xem. Xác nhận rising_video khi có hai mẫu và tốc độ >=1.000 view/giờ, đồng thời tăng >=10%/giờ hoặc >=1,5 lần tốc độ bình quân từ lúc đăng. Rising_topic cần >=3 tác giả có video rising_video. Ngưỡng là tiêu chí thực nghiệm của nhóm, cần hiệu chỉnh, không phải xác nhận từ TikTok. Chỉ rising_video/rising_topic đủ caption được giao AI viết và gửi cảnh báo.
+Tại lần kiểm tra sau khi thêm ngưỡng, 26 video được đo gần đây đều chưa đạt vì quá cũ hoặc thiếu tín hiệu; không gán chúng thành trend mới. Nút thắt hiện là nguồn discovery trả lại nhiều video cũ; số lần đọc lại tăng không phải số video mới tăng.

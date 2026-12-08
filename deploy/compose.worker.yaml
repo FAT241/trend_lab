@@ -1,0 +1,18 @@
+# Use on an additional Ubuntu node after configuring its private DB access.
+# Transfer the local image with docker save/load, or an authorized private registry.
+name: trend-worker
+services:
+  crawler:
+    image: trend-lab:local
+    restart: unless-stopped
+    command: [python, -m, app.runner]
+    env_file: worker.env
+    user: '10001:10001'
+    read_only: true
+    tmpfs: [/tmp:size=32m]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 384m
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}

@@ -1,0 +1,22 @@
+[Unit]
+Description=Trend Lab distributed collection and local AI
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+RequiresMountsFor=/mnt/new_images
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/mnt/new_images/trend-lab
+ExecStart=/usr/bin/docker compose up --remove-orphans
+ExecStop=/usr/bin/docker compose stop --timeout 30
+Restart=always
+RestartSec=15
+TimeoutStopSec=90
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=trend-lab
+
+[Install]
+WantedBy=multi-user.target

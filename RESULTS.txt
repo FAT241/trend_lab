@@ -1,0 +1,67 @@
+KẾT QUẢ TRIỂN KHAI NGÀY 29/11/2026
+
+Địa chỉ: http://192.168.242.129:8080
+Ubuntu: /mnt/new_images/trend-lab
+AI Windows: C:\Users\Lenovo\Documents\Codex\TrendLabRuntime
+
+Đã xác nhận bằng chạy thực tế
+- 8 kiểm thử lõi qua, gồm parser, kiểm tra nguồn AI, chia việc đồng thời,
+  chống trùng, retry, nhận lại lease và chặn worker cũ ghi kết quả.
+- API và các trang trả HTTP 200. API quản trị từ chối khi thiếu token.
+- CRUD watchlist được kiểm tra bằng một URL TikTok thật; bản ghi thử đã xóa.
+- CSV có provider, job_id, worker_id và bộ đếm từ nguồn.
+- 63 mẫu quan sát, gồm 21 mẫu đọc trang video TikTok, 12 nội dung theo dõi.
+- 3 bài do qwen2.5:3b sinh, thời gian sinh các bài thành công khoảng 5,7–6,9 giây.
+- Ollama đã nhận RTX 4060; /api/ps từng xác nhận size_vram=2163568803 byte.
+  Khi idle, mô hình có thể được giải phóng VRAM; đây không phải lỗi.
+- 3 thông báo ntfy có biên nhận và đã đọc lại từ dịch vụ ntfy.
+- Restore backup vào database kiểm thử độc lập thành công: 63 mẫu, 3 bài,
+  183 sự kiện; database kiểm thử đã được dọn sau xác minh.
+- Thử dừng crawler-1 khi tác vụ 21 đang chạy. Sau lease hết hạn, crawler-2
+  nhận cùng tác vụ ở lần thử thứ hai và hoàn thành lúc 09:51:15 giờ Việt Nam.
+- Restart service giữ nguyên dữ liệu. systemd enabled và active.
+- Cả hai crawler, scheduler, web, writer, notifier online khi kiểm tra cuối.
+- Hàng đợi cuối lượt kiểm tra: pending=0, running=0, dead=0.
+- AI watchdog Windows đã đăng ký Task Scheduler và đang chạy.
+
+Những giới hạn còn lại
+- Chưa có chạy treo 48 giờ hoặc 2–3 tuần; không tuyên bố đã đạt uptime này.
+- Nguồn TikTok có thể giới hạn truy cập hoặc đổi cấu trúc. Không có bảo đảm
+  mọi chu kỳ đều có dữ liệu mới; bộ đếm có thể làm tròn hoặc cache.
+- Tìm video mới 15 phút/lần; theo dõi tối đa 5 video ưu tiên mỗi 2 phút; không hứa bắt xu hướng toàn TikTok theo phút.
+- Danh sách khám phá ẩn danh còn nhỏ; có thể thêm video qua /admin.
+- Văn bản AI vẫn cần đánh giá chất lượng; kiểm tra số và nguồn không phải
+  chứng minh mọi nhận định trong bài đều chính xác.
+- Chưa kiểm tra reboot toàn Windows/VM. Chỉ đã kiểm tra restart service.
+- Chưa triển khai lên ba máy còn lại; hiện nhiều worker cùng một VM.
+- Chưa cấu hình Telegram, Docker Hub hay Cloudflare; không tính đã hoàn thành.
+- Giao diện đã chụp kiểm tra desktop/mobile. Bộ kiểm tra thiết kế marketing
+  báo GATE: FAIL 42, chủ yếu yêu cầu hero/ảnh/section toàn màn hình không phù hợp
+  dashboard vận hành; chưa có kết quả GATE PASS. Không che hoặc bỏ các lỗi này.
+
+Xem README.txt để vận hành, giới hạn bảo mật và nội dung bảo vệ Ubuntu.
+
+CẬP NHẬT GIAO DIỆN VÀ AI CUỐI NGÀY 29/11/2026
+Các số liệu phía trên là ảnh chụp ở lượt kiểm tra buổi sáng, không phải số hiện tại.
+- 10 kiểm thử lõi đã qua; API, watchlist, CSV và analytics qua kiểm tra tích hợp.
+- Dashboard tìm chủ đề và đổi biểu đồ 6/24 giờ được thao tác trên trang thật.
+- Ảnh chụp 390px đã kiểm tra: biểu đồ, bảng ba cột và menu thu gọn.
+- Qwen3:8b context 8192 chạy local; size_vram=6194766806 byte trong lượt thử.
+- Bài thử sinh và kiểm chứng khoảng 62 giây, gồm một lượt sửa ID nguồn.
+  Đây là một phép đo, không phải thời gian bảo đảm cho mọi bài.
+- Bài storytelling được rà soát/chỉnh biên tập trước khi đăng, có nhãn riêng.
+- Cấu hình ba bài/ngày trước đây đã bị bỏ theo yêu cầu; video đủ điều kiện được xếp hàng ngay, AI xử lý lần lượt, không giới hạn khoảng chờ giữa bài.
+- Gate thiết kế cuối GATE OPEN 51. Danh sách chi tiết UI-CHECK-OPEN.txt;
+  không có chứng nhận GATE PASS. Sau đó đã sửa thêm tương phản và bảng 320px.
+- Chưa có kiểm chứng chất lượng AI độc lập hoặc chạy treo 2–3 tuần.
+
+Mở rộng nguồn và chất lượng ngày 29/11/2026
+Nguồn thêm năm bộ lọc nội dung, xác minh cả năm lấy được dữ liệu. 12 -> 32 thực thể,
+27 video. Có thêm trang đánh giá chất lượng bài; chi tiết TIKTOK-QUALITY.txt.
+14 kiểm thử lõi qua và kiểm tra tích hợp API mới qua. Chưa có benchmark người dùng.
+
+Ảnh nguồn đã hiện trong bài kể chuyện và thẻ bản tin, gồm tác giả @khoanha.vn và link
+video gốc. Ảnh JPEG lưu nội bộ 94.177 byte; endpoint ảnh có ETag và cache một ngày.
+Bài chỉ có hashtag cũ vẫn giữ ảnh minh họa có nhãn vì chưa có ảnh video dẫn nguồn.
+
+Nâng cấp theo dõi nhanh: xem FAST-UPDATES.txt để biết lịch, kết quả 3 vòng lấy mẫu thật và độ trễ gửi ntfy đã đo.

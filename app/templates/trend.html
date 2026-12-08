@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ trend.topic }} · Trend Lab{% endblock %}
+{% block content %}
+<div class="page-heading"><div><a class="quiet-link" href="/">Tổng quan / Chi tiết chủ đề</a><h1>{{ trend.topic }}</h1><p>{{ trend.evidence.explanation }}</p></div><span class="signal {{ state }}">{{ {'rising':'Đang tăng','falling':'Đang giảm','flat':'Không đổi','unmeasured':'Chưa đủ lịch sử'}[state] }}</span></div>
+<div class="topic-hero"><section class="panel"><div class="section-heading"><div><h2>Diễn biến tín hiệu</h2><p>{{ 'Chỉ số phổ biến chuẩn hóa của nguồn, không phải lượt xem' if trend.evidence.kind=='hashtag' else 'Lịch sử bộ đếm của một video trong chủ đề' }}</p></div></div><div id="topic-chart" class="chart-area" data-trend="{{ trend.id }}"><p class="chart-empty">Đang đọc lịch sử…</p></div><p class="fine-print" id="topic-chart-note"></p></section><section class="panel"><h2>Điểm tổng hợp</h2><strong class="topic-score">{{ trend.score|round(1) }}</strong><p class="muted">trên thang 100 · điểm riêng của nhóm</p><dl class="facts"><dt>Căn cứ</dt><dd>{{ trend.basis }}</dd><dt>Nguồn dẫn chứng</dt><dd>{{ trend.evidence.sources|length }}</dd><dt>Cập nhật phân tích</dt><dd>{{ trend.updated_at|localtime }}</dd></dl><p class="fine-print">Điểm cao thể hiện thứ hạng, quy mô và tín hiệu tăng trưởng; không tự chứng minh nguyên nhân một chủ đề nổi tiếng.</p></section></div>
+{% if trend.evidence.spread %}
+{% set spread = trend.evidence.spread %}
+<section class="panel"><h2>Chủ đề lan rộng thế nào?</h2>
+<p>So sánh hai khung {{ spread.window_hours }} giờ liền nhau theo giờ đăng video trong mẫu YouTube.</p>
+{% set axis = [spread.recent_videos, spread.previous_videos, 1]|max %}
+<table><thead><tr><th>Khoảng thời gian</th><th>Video mới</th><th>Kênh độc lập</th></tr></thead>
+<tbody>{% for label,videos,channels in [('Khung trước',spread.previous_videos,spread.previous_channels),('Khung gần nhất',spread.recent_videos,spread.channels)] %}
+<tr><th scope="row">{{ label }}</th><td><meter min="0" max="{{ axis }}" value="{{ videos }}" aria-label="Video mới"></meter> {{ videos }}</td>
+<td>{% if channels is defined %}<meter min="0" max="{{ axis }}" value="{{ channels }}" aria-label="Kênh độc lập"></meter> {{ channels }}{% else %}—{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+<p>Chủ đề được chọn khi có ít nhất 3 kênh trong khung gần nhất và số video mới ít nhất gấp đôi khung trước. Video nguồn nằm bên dưới.</p></section>
+{% endif %}
+<section class="panel topic-sources"><div class="section-heading"><div><h2>Nội dung liên quan</h2><p>Caption và số liệu được giữ từ mẫu quan sát, mở YouTube để đối chiếu.</p></div></div>{% for source in trend.evidence.sources %}<div class="source-record"><h3><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title.splitlines()|first|default("Video YouTube")|truncate(72, true, "…", 0) }}</a></h3><dl class="facts"><dt>Lượt xem</dt><dd>{{ source.views|number }}</dd><dt>Tài khoản</dt><dd>{{ source.author or 'Báo cáo hashtag' }}</dd><dt>Thu thập UTC</dt><dd>{{ source.observed_at[:19]|replace('T',' ') }}</dd></dl></div>{% endfor %}</section>
+{% if related %}<section class="panel"><h2>Bản tin về chủ đề</h2>{% for post in related %}<p><a class="read-link" href="/blog/{{ post.slug }}">{{ post.title }}</a></p>{% endfor %}</section>{% endif %}
+{% endblock %}

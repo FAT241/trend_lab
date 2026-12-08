@@ -1,0 +1,56 @@
+MỞ RỘNG NGUỒN TIKTOK VÀ ĐÁNH GIÁ BÀI AI — 29/11/2026
+
+Nguồn
+- Giữ Việt Nam, Creative Center và trang video TikTok công khai.
+- Thêm bộ lọc nội dung đang có trên trang nguồn: làm đẹp (11002), thời trang
+  (11003), ăn uống (11010), đời sống (11013), công nghệ/tài chính (11015).
+- Luân phiên hai bộ lọc mỗi chu kỳ 15 phút, qua đủ năm nhóm trong ba chu kỳ;
+  thứ tự xếp hạng cũng luân phiên. Giữ khoảng cách request toàn cụm 10 giây.
+- Lượt xác minh cả năm nhóm: mỗi nhóm lấy được bốn video. DB từ 12 lên 32
+  thực thể (27 video); số này là ảnh chụp lúc thử, không phải cam kết độ bao phủ.
+- Phân trang tiếp không trả danh sách dùng được; chưa bật phân trang vượt giới hạn.
+- Bộ lọc organicOnly không đảm bảo video không tài trợ. Caption có từ ngữ tài trợ/
+  hợp tác/TVC được gắn cờ dấu hiệu, không tự kết luận nguồn traffic trả phí.
+- Industry filter cho hashtag đã thử trả HTTP 400; không bật phần chưa hoạt động.
+
+Viết dễ đọc
+- Câu ngắn, mỗi đoạn một ý; gọi caption là dòng mô tả, giải thích từ khó.
+- Bỏ cách mở “Bài viết phân tích...”, “Tín hiệu cho thấy...” lặp lại.
+- Giữ ý tưởng có câu mở đầu, cách làm và phép so sánh trên kênh của người thử.
+- Chỉ biết caption thì không nói như đã xem đầu video hoặc biết chuyện thật/giả.
+- Kiểm tra lặp câu, câu dài, thiếu ý tưởng, tiêu đề tăng khi nguồn giảm;
+  chưa qua thì sửa, hết lượt thì giữ nháp.
+
+Đánh giá
+- /api/quality và /report: đo độ dài câu theo khoảng trắng tiếng Việt, câu lặp,
+  đoạn có ID nguồn, ý tưởng có cách thử. Đây không phải điểm đọc hiểu chuẩn hóa.
+- AI local chấm đúng nguồn/dễ đọc/hữu ích từ 1 đến 5; lưu tách reviewer_kind.
+- Lượt đầu AI cho cả bốn bài 5/5, dù bài cũ lặp câu và thiếu hướng dẫn. Giữ nguyên
+  kết quả để chỉ ra hạn chế, không coi đây là bằng chứng chất lượng đã đạt.
+- Trợ lý đã rà soát riêng bốn bài; lưu nhãn agent_review, không giả người dùng.
+- /admin có biểu mẫu người đọc chấm, bắt buộc nhận xét và lưu snapshot bài/nguồn.
+  Chưa có người trong nhóm chấm thì human_reviews vẫn là 0.
+- Điểm tự chấm hoặc bốn bài mẫu không chứng minh độ chính xác toàn hệ thống.
+
+Tham khảo nguồn chính thức
+https://ads.us.tiktok.com/resources/help/article/how-to-use-trends?lang=en
+https://developers.tiktok.com/docs/en/research-api-faq/
+Research API cần được cấp quyền riêng, chưa được tích hợp khi chưa có quyền.
+
+Kết quả kiểm tra bổ sung
+- 14 kiểm thử lõi đã qua sau thay đổi nguồn, cờ tài trợ và kiểm tra câu viết.
+- Các API mới /api/quality, bảo vệ API chấm bài và kiểm tra thang điểm đã qua.
+- Lượt AI viết lại có câu ngắn hơn nhưng vẫn có suy diễn từ caption; bản chưa đạt
+  đã giữ nháp. Bản đưa lên blog có chỉnh biên tập và lưu riêng bản AI gốc khi chấm.
+- Bài #4 trước khi sửa được lưu trong snapshot đánh giá; không lấy điểm mới gán
+  ngược cho phiên bản cũ. Đã có baseline trợ lý rà soát bốn bài và điểm AI riêng.
+- Mô hình tự kiểm tra có giới hạn: chưa thay thế người trong nhóm đọc và chấm.
+
+Bài dễ đọc đã cập nhật
+Bài #4: Một chuyến xe ngẫu nhiên: thử kể chuyện bằng câu hỏi.
+Bản trước: 657 tiếng theo khoảng trắng, trung bình 19,9 tiếng/câu, hai câu >35 tiếng.
+Bản sau chỉnh biên tập: 470 tiếng, trung bình 14,2 tiếng/câu, không có câu >35 tiếng,
+không có câu lặp nguyên văn, ba đoạn dẫn nguồn và hai ý tưởng có cách thử.
+Đây là so sánh trên một bài đã biên tập; không suy ra mọi bài AI tự sinh đạt như vậy.
+Bản AI thô và nhận xét trước/sau được giữ trong article_reviews. Có tổng 10 lượt
+đánh giá ở thời điểm bàn giao, human_reviews=0 (không mạo nhận người dùng đã chấm).

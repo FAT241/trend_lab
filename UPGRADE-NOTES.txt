@@ -1,0 +1,32 @@
+BỔ SUNG CHO GIAI ĐOẠN THỰC NGHIỆM
+
+Đã thêm /report và /api/report: thống kê mẫu theo ngày, số cặp bộ đếm thay đổi,
+retry và khoảng cách giữa các mẫu. Đây không phải cam kết uptime hay độ chính xác.
+
+Đã thêm biểu mẫu đánh giá trong /admin. Đăng nhập bằng mã quản trị, chọn chủ đề,
+kiểm tra evidence, chọn tăng/giảm/không đổi/chưa rõ và ghi nhận xét. Không có nhãn
+đúng do AI tự sinh. Precision chỉ có sau khi có đánh giá thật; không có recall giả.
+
+Đã mở rộng khám phá video theo ba thứ tự: lượt xem, tỷ lệ tương tác và tỷ lệ xem
+sáu giây; mỗi thứ tự có cửa sổ 7/30 ngày. Giữ giới hạn 10 giây giữa các request
+trên cả cụm, không tìm cách mở khóa dữ liệu yêu cầu đăng nhập.
+
+Đã thêm health_samples mỗi 5 phút, giữ 30 ngày; cảnh báo ntfy cho mất heartbeat,
+ổ dữ liệu dưới 2 GB, hơn ba chu kỳ chưa có video, backup quá 30 giờ.
+Chống lặp cảnh báo theo nội dung/khung hai giờ. Scheduler/DB chết hoàn toàn thì
+chính nó không gửi được cảnh báo; đây không phải giám sát độc lập ngoài máy.
+
+Prompt AI yêu cầu dùng từ giảm khi bộ đếm giảm; không suy diễn "tăng chậm lại".
+Bài đã xuất bản giữ nguyên để bảo toàn lịch sử. Cần người đánh giá bài viết;
+thay prompt không tự động làm các bài trước đây trở thành đúng.
+
+Đã có compose.worker.yaml và worker.env.example cho triển khai sang Ubuntu khác.
+Chưa mở database ra LAN hoặc cấu hình máy khác; chỉ thực hiện khi có các máy đích.
+
+DEFENSE.txt chứa đề cương nội dung, kịch bản demo và phân công bốn người.
+Chưa có tài khoản/token Telegram riêng, Docker Hub hay tên miền/Cloudflare.
+Không dùng bridge Telegram của Codex cho đồ án và không tự tạo tài khoản thay bạn.
+
+Chạy dài ngày: không xóa data/, backups/ hoặc .env. Máy phải cắm sạc, VM mở.
+Chưa kiểm tra reboot Windows vì sẽ ngắt phiên đang làm; service restart đã kiểm tra.
+Sau 48 giờ và sau 2–3 tuần, xuất /api/report cùng CSV và đọc log để kết luận.

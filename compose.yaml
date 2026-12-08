@@ -1,0 +1,179 @@
+name: trend-lab
+x-app: &app
+  image: trend-lab:local
+  restart: unless-stopped
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgresql://trend:${POSTGRES_PASSWORD}@db:5432/trend
+  depends_on:
+    db:
+      condition: service_healthy
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '3'
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: [/tmp:size=32m]
+  mem_limit: 384m
+
+services:
+  browser-session:
+    profiles: [legacy-tiktok]
+    <<: *app
+    image: trend-browser-session:local
+    build:
+      context: .
+      dockerfile: Dockerfile.browser-session
+    environment:
+      <<: *env
+      ROLE: browser
+      WORKER_ID: browser-session
+      NODE_ID: '1'
+      DISPLAY: ':99'
+      HOME: /tmp/browser-home
+    ports: ['${BROWSER_BIND_IP:-127.0.0.1}:6080:6080']
+    volumes:
+      - ./data/browser-profile:/browser-profile
+      - ./data/browser-control:/browser-control:ro
+      - ./data/browser-vnc:/run/secrets/browser_vnc:ro
+    tmpfs: [/tmp:size=256m]
+    shm_size: 256mb
+    mem_limit: 1536m
+    pids_limit: 256
+  gateway:
+    image: nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    restart: unless-stopped
+    entrypoint: [sh, /gateway.sh]
+    command: []
+    user: '101:101'
+    ports: ['8080:8080']
+    volumes: ['./deploy/gateway.conf:/etc/nginx/nginx.conf:ro', './deploy/gateway.sh:/gateway.sh:ro']
+    read_only: true
+    tmpfs: [/tmp:size=16m]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:8080/healthz']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: '3'}
+  cloudflared:
+    image: cloudflare/cloudflared@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
+    restart: unless-stopped
+    command: [tunnel, --no-autoupdate, --protocol, http2, --url, 'http://gateway:8080']
+    depends_on:
+      gateway: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: '3'}
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: trend
+      POSTGRES_DB: trend
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports: ['127.0.0.1:55432:5432']
+    volumes:
+      - ./data/postgres-youtube:/var/lib/postgresql/data
+      - ./deploy/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./deploy/migrate.sql:/docker-entrypoint-initdb.d/02-migrate.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U trend -d trend']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    shm_size: 128mb
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  web:
+    <<: *app
+    build: .
+    command: [python, -m, uvicorn, app.web:app, --host, 0.0.0.0, --port, '8080', --no-access-log]
+    environment:
+      <<: *env
+      WORKER_ID: web
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  scheduler:
+    <<: *app
+    environment:
+      <<: *env
+      ROLE: scheduler
+      WORKER_ID: scheduler
+    volumes: ['./data:/data:ro', './backups-youtube:/backups:ro']
+  crawler-1:
+    scale: ${LOCAL_CRAWLERS:-1}
+    <<: *app
+    environment:
+      <<: *env
+      ROLE: crawler
+      WORKER_ID: crawler-1
+  crawler-2:
+    scale: ${LOCAL_CRAWLERS:-1}
+    <<: *app
+    environment:
+      <<: *env
+      ROLE: crawler
+      WORKER_ID: crawler-2
+  writer:
+    <<: *app
+    network_mode: host
+    environment:
+      DATABASE_URL: postgresql://trend:${POSTGRES_PASSWORD}@127.0.0.1:55432/trend
+      ROLE: writer
+      WORKER_ID: writer-gpu
+    mem_limit: 384m
+  media:
+    scale: ${LOCAL_MEDIA:-1}
+    <<: *app
+    environment:
+      <<: *env
+      ROLE: media
+      WORKER_ID: media
+    mem_limit: 128m
+  notifier:
+    scale: ${LOCAL_NOTIFIER:-1}
+    <<: *app
+    environment:
+      <<: *env
+      ROLE: notifier
+      WORKER_ID: notifier
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: trend
+      PGDATABASE: trend
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups-youtube:/backups
+      - ./deploy/backup.sh:/backup.sh:ro
+    command: [sh, /backup.sh]
+    depends_on:
+      db: {condition: service_healthy}
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: '2'}

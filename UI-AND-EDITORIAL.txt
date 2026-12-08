@@ -1,0 +1,58 @@
+NÂNG CẤP GIAO DIỆN VÀ BIÊN TẬP
+
+Giao diện vận hành
+- Sidebar, điều hướng mobile, trạng thái tải/lỗi, nút cập nhật và xuất CSV.
+- Biểu đồ SVG có tooltip, thao tác phím trái/phải và chú giải văn bản.
+- Thống kê theo khoảng 6 giờ, 24 giờ, 7 ngày; chỉ vẽ từ các mẫu có trong DB.
+- Donut trạng thái, biểu đồ worker và điểm chủ đề, lọc tên/trạng thái.
+- Chi tiết chủ đề, lịch sử video, liên kết bằng chứng và blog liên quan.
+- Bảng chủ đề mobile thu gọn cột; không làm trang tràn ngang.
+- Blog có bài nổi bật, ảnh bìa, lọc/tìm kiếm, mục lục bài và nguồn dữ liệu.
+
+Biên tập
+- qwen3:8b chạy local; trường chủ đề, bằng chứng, giả thuyết, ý tưởng thử nghiệm,
+  cách đo kết quả và câu hỏi nghiên cứu.
+- Không suy diễn hashtag lạ thành sự kiện. Không có caption/ngữ cảnh thì giữ draft.
+- Bộ kiểm tra cấu trúc, ID nguồn và số liệu; AI được tối đa ba lượt tự sửa.
+- Kiểm tra số không chứng minh mọi diễn giải đúng. Gợi ý sáng tạo là đề xuất,
+  không phải công thức đảm bảo viral hoặc khẳng định nguyên nhân thuật toán.
+- Bài cũ không tự động được coi là bài theo chuẩn biên tập mới.
+
+Ảnh minh họa
+Dùng công cụ image_gen tích hợp, không gọi API ảnh từ project.
+Các ảnh nằm tại app/static/images/editorial.jpg và editorial-2.jpg.
+Ảnh trừu tượng được tạo riêng cho giao diện, ghi rõ minh họa AI trên blog/bài.
+Không dùng ảnh này như bằng chứng về video, cá nhân hoặc sự kiện thực tế.
+Prompt 1: editorial still-life paper and frosted-glass sculpture with teal blocks,
+terracotta disc and cream wave ribbon, warm neutral studio background, no text/logos.
+Prompt 2: nested deep-green arches, ivory paper waves, terracotta sphere and peach
+frosted-glass sheets, warm studio light, no text/logos, abstract editorial art.
+
+Phạm vi kiểm tra
+Kiểm tra HTTP/API, cú pháp JS/Python, mẫu nguồn thật và ảnh chụp desktop/mobile.
+Bộ gate thiết kế marketing vẫn có các lỗi về hero toàn màn hình, layout sidebar,
+heading và nhịp section; không có kết quả GATE PASS cho dashboard vận hành này.
+Không chỉnh bộ checker hoặc che phần tử để lấy kết quả tốt giả.
+
+Điều kiện chất lượng bài mới
+Mỗi ý tưởng có hook riêng, cách triển khai và phép so sánh. Không tự suy ra quan hệ
+nhân quả từ việc thêm hashtag. Đếm đứng yên có thể do làm tròn/cache, không phải
+bằng chứng người xem không quan tâm. Các kiểm tra cấu trúc không thay thế việc
+đọc và đánh giá nội dung. Trang quản trị hiển thị bản nháp theo dạng bài dễ đọc.
+
+Kiểm chứng biên tập tự động
+Sau kiểm tra JSON/số/ID nguồn, AI local đọc lại bài với caption và trạng thái đã đo.
+Nếu phát hiện tình tiết không có căn cứ hoặc phép so sánh không thực hiện được,
+AI nhận phản hồi để sửa. Sau tối đa ba lượt chưa đạt, giữ bản nháp.
+Đây vẫn là cùng một mô hình đọc lại, không phải xác minh độc lập hay benchmark.
+
+Kết quả gate cuối: GATE OPEN 51 (đã dùng ba lượt), chi tiết UI-CHECK-OPEN.txt.
+Sau gate có sửa thêm tương phản chữ, focus và header bảng 320px. Các sửa này
+không đồng nghĩa có chứng nhận đạt WCAG hoặc GATE PASS.
+
+
+Mô hình chốt: Qwen3:8b, context 8192, think=false, chạy qua Ollama local.
+Tham khảo chính thức: https://ollama.com/library/qwen3:8b
+Tài liệu thinking: https://ollama.com/blog/thinking
+Bài thử storytelling có nhãn đã rà soát/chỉnh biên tập; không dùng bài này để
+khẳng định toàn bộ bài tự động đạt cùng chất lượng. Mẫu chỉ có caption, chưa ASR/vision.

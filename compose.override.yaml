@@ -1,0 +1,5 @@
+# Bind PostgreSQL only to loopback and this server's Tailscale address.
+# The base file already supplies the loopback port used by the local writer.
+services:
+  db:
+    ports: ['${TAILSCALE_BIND_IP:-100.95.10.103}:55432:5432']

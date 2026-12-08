@@ -1,0 +1,5 @@
+<nav class="pager" aria-label="Chuyển trang">
+{% if page_no > 1 %}<a rel="prev" href="?{{ request.url.include_query_params(page=page_no-1).query }}">← Trang trước</a>{% endif %}
+<span aria-current="page">Trang {{ page_no }}</span>
+{% if has_next %}<a rel="next" href="?{{ request.url.include_query_params(page=page_no+1).query }}">Trang sau →</a>{% endif %}
+</nav>

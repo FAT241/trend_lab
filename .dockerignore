@@ -1,0 +1,7 @@
+.env
+data
+backups
+.git
+__pycache__
+.taste-skill
+shots

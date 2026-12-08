@@ -1,0 +1,18 @@
+[Unit]
+Description=Trend Lab onboarding downloads on Tailscale only
+After=network-online.target tailscaled.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=fat
+ExecStart=/usr/bin/python3 /mnt/new_images/trend-lab/deploy/download-nodes.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadOnlyPaths=/home/fat/trend-onboarding
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
