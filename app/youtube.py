@@ -8,6 +8,7 @@ from .detection import THRESHOLDS
 
 TOPICS = ('âm nhạc', 'đời sống', 'ẩm thực', 'công nghệ', 'giải trí', 'du lịch', 'thể thao', 'trò chơi')
 VIDEO_ID = re.compile(r'[A-Za-z0-9_-]{11}')
+VIDEO_CATEGORIES = {'11002': 'Làm đẹp', '11003': 'Thời trang', '11010': 'Ăn uống', '11013': 'Đời sống', '11015': 'Công nghệ và tài chính'}
 
 
 def search_budget(exhausted=False):

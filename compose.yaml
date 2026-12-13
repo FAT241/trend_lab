@@ -21,28 +21,6 @@ x-app: &app
   mem_limit: 384m
 
 services:
-  browser-session:
-    profiles: [legacy-tiktok]
-    <<: *app
-    image: trend-browser-session:local
-    build:
-      context: .
-      dockerfile: Dockerfile.browser-session
-    environment:
-      <<: *env
-      ROLE: browser
-      WORKER_ID: browser-session
-      NODE_ID: '1'
-      DISPLAY: ':99'
-      HOME: /tmp/browser-home
-    ports: ['${BROWSER_BIND_IP:-127.0.0.1}:6080:6080']
-    volumes:
-      - ./data/browser-profile:/browser-profile
-      - ./data/browser-control:/browser-control:ro
-      - ./data/browser-vnc:/run/secrets/browser_vnc:ro
-    tmpfs: [/tmp:size=256m]
-    shm_size: 256mb
-    mem_limit: 1536m
     pids_limit: 256
   gateway:
     image: nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3

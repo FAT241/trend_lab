@@ -12,7 +12,7 @@ from .db import connect,enqueue,enqueue_refresh,enqueue_collect,event,runtime
 from .alerts import maybe_alert
 from .trends import load_candidates,eligible,content_fingerprint,hashtags,evidence_for,editorial_sources,editorial_fingerprint,sponsored_caption
 from .trends import overlapping_sources,publication_item
-from .source import VIDEO_CATEGORIES
+from .youtube import VIDEO_CATEGORIES
 from .detection import classify,THRESHOLDS
 
 from .youtube import TOPICS

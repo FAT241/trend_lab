@@ -2,13 +2,23 @@
 import hashlib
 import ipaddress
 import socket
+import time
 from urllib.parse import urlparse
 
 import httpx
 
-from .db import connect,event
+from .db import connect,event,runtime
 
 MAX_BYTES=2_000_000
+
+def throttle():
+    with connect() as db:
+        db.execute('SELECT pg_advisory_xact_lock(712301)')
+        row=db.execute("SELECT value FROM runtime WHERE key='provider_next_request'").fetchone()
+        now=time.time()
+        slot=max(now,float(row['value']) if row else now)
+        runtime(db,'provider_next_request',slot+10)
+    time.sleep(max(0,slot-now))
 
 def validate_url(url):
     parsed=urlparse(url)
@@ -28,7 +38,6 @@ def raster_type(data):
     raise ValueError('Cover is not a supported static raster image')
 
 def download(url):
-    from .source import throttle
     with httpx.Client(timeout=httpx.Timeout(15,connect=5),trust_env=False,follow_redirects=False) as client:
         for _ in range(3):
             validate_url(url)

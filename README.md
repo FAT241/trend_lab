@@ -6,7 +6,7 @@ Hệ thống tự động thu thập dữ liệu xu hướng từ **YouTube Data
 
 ## Tính năng chính
 
-- **Thu thập dữ liệu YouTube tự động**: Khám phá video/kênh qua YouTube Data API v3 (`youtube.py`, `creator_discovery.py`, `search_discovery.py`), theo dõi lượt xem, lượt thích, bình luận và quản lý hạn mức tìm kiếm (search budget).
+- **Thu thập dữ liệu YouTube tự động**: Khám phá video/kênh qua YouTube Data API v3 (`youtube.py`), theo dõi lượt xem, lượt thích, bình luận và quản lý hạn mức tìm kiếm (search budget).
 - **Phát hiện & chấm điểm xu hướng**: Gom nhóm chủ đề, tính tốc độ tăng trưởng từ các mẫu quan sát cùng nguồn và xếp hạng điểm xu hướng (`detection.py`, `trends.py`, `analytics.py`).
 - **AI viết blog có kiểm chứng**: Worker `writer` dùng mô hình Ollama cục bộ để sinh bài viết từ gói bằng chứng (evidence) và trích xuất bảng số liệu trực tiếp từ PostgreSQL, tránh bịa số liệu (`ai.py`, `quality.py`, `evaluate_articles.py`).
 - **Giao diện Web & API đầy đủ**: Dashboard trực quan, trang Blog, trang chi tiết xu hướng, báo cáo chất lượng, nhật ký hoạt động theo worker/node và trang quản trị (`/admin`).

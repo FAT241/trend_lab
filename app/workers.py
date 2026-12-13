@@ -7,7 +7,7 @@ import httpx
 from psycopg.types.json import Jsonb
 
 from . import config as c
-from . import ai,source,trends,media,youtube
+from . import ai,trends,media,youtube
 from .db import connect,enqueue,enqueue_refresh,event,runtime
 from .queue import guard,complete
 
@@ -43,7 +43,7 @@ def crawl(job):
                     enqueue(db,'cache_cover',f"cover:{item['id']}:{int(time.time()//21600)}",dict(item=cover),priority=-5)
         if job['kind']=='collect':
             runtime(db,f"source:{payload['kind']}:{payload['period']}:{payload.get('order',1)}:{payload.get('category','all')}",dict(count=len(items),pagination=pagination,
-                category=payload.get('category'),category_label=source.VIDEO_CATEGORIES.get(payload.get('category'), 'Tất cả'),
+                category=payload.get('category'),category_label=youtube.VIDEO_CATEGORIES.get(payload.get('category'), 'Tất cả'),
                 observed_at=datetime.now(timezone.utc).isoformat(),
                 source_updated_at=max((i['source_updated_at'] for i in items if i['source_updated_at']),default=None).isoformat()
                     if any(i['source_updated_at'] for i in items) else None))

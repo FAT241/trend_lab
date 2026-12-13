@@ -7,7 +7,7 @@ from datetime import datetime,timezone,timedelta
 from pathlib import Path
 from unittest.mock import patch
 
-from app import ai,config,queue,source,trends,media
+from app import ai,config,queue,trends,media
 from app.db import connect,enqueue,enqueue_refresh,enqueue_collect
 from app.alerts import maybe_alert
 from app.assessment import growth_state
@@ -76,20 +76,6 @@ class SourceTests(unittest.TestCase):
             self.assertEqual(supplied['recorded_measurements'][0]['likes'],0)
             self.assertTrue(result['publishable'])
 
-    def test_browser_search_reuses_owner_context_and_bounds_valid_links(self):
-        from unittest.mock import MagicMock
-        from app.search_discovery import discover,validate_links
-        urls=[f'https://www.tiktok.com/@creator/video/{7700000000000000000+i}' for i in range(15)]
-        self.assertEqual(validate_links([urls[0],urls[0],
-            'https://www.tiktok.com.evil.test/@a/video/7700000000000000000',
-            'http://www.tiktok.com/@a/video/7700000000000000000']),[urls[0]])
-        context=MagicMock();page=context.pages[0]
-        page.locator.return_value.evaluate_all.return_value=urls
-        with patch('app.search_discovery.throttle'):
-            self.assertEqual(discover('âm nhạc',context=context),urls[:10])
-        context.new_page.assert_not_called()
-        page.goto.assert_called_once()
-
     def test_real_trend_thresholds_use_age_engagement_and_measured_growth(self):
         from app.detection import classify,topic_state
         now=datetime.now(timezone.utc)
@@ -145,22 +131,14 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(task_kinds('writer'),['write'])
         with self.assertRaises(ValueError):task_kinds('crawler','typo')
 
-    def test_cover_url_stays_bound_to_the_requested_video(self):
-        item=dict(id='123456789',desc='Video',createTime='1700000000',author={},
-            stats=dict(playCount=2,diggCount=1,commentCount=0,shareCount=0),
-            video=dict(cover='https://p16.tiktokcdn.com/cover.jpeg'))
-        text='<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__">'+json.dumps({'__DEFAULT_SCOPE__':{'webapp.video-detail':{'itemInfo':{'itemStruct':item}}}})+'</script>'
-        self.assertEqual(source.parse_video_page(text,'123456789','url',1)['cover_url'],item['video']['cover'])
-        with self.assertRaises(source.SourceError):source.parse_video_page(text,'987654321','url',1)
-
     def test_cover_cache_rejects_internal_hosts_and_active_content(self):
         from socket import AF_INET,SOCK_STREAM
         with patch('app.media.socket.getaddrinfo',return_value=[(AF_INET,SOCK_STREAM,6,'',('8.8.8.8',443))]):
-            self.assertEqual(media.validate_url('https://p16.tiktokcdn.com/image'), 'https://p16.tiktokcdn.com/image')
-            for url in ['http://p16.tiktokcdn.com/a','https://tiktokcdn.com.evil.example/a','https://127.0.0.1/a','https://p16.tiktokcdn.com:8080/a','https://user@p16.tiktokcdn.com/a']:
+            self.assertEqual(media.validate_url('https://i.ytimg.com/vi/abc/hqdefault.jpg'), 'https://i.ytimg.com/vi/abc/hqdefault.jpg')
+            for url in ['http://i.ytimg.com/a','https://i.ytimg.com.evil.example/a','https://127.0.0.1/a','https://i.ytimg.com:8080/a','https://user@i.ytimg.com/a']:
                 with self.assertRaises(ValueError):media.validate_url(url)
         with patch('app.media.socket.getaddrinfo',return_value=[(AF_INET,SOCK_STREAM,6,'',('127.0.0.1',443))]):
-            with self.assertRaises(ValueError):media.validate_url('https://p16.tiktokcdn.com/image')
+            with self.assertRaises(ValueError):media.validate_url('https://i.ytimg.com/vi/abc/hqdefault.jpg')
         with self.assertRaises(ValueError):media.raster_type(b'<svg onload="alert(1)">')
         self.assertEqual(media.raster_type(b'\xff\xd8\xff'+b'0'*30),'image/jpeg')
 
@@ -170,24 +148,15 @@ class SourceTests(unittest.TestCase):
         @contextmanager
         def fake(method,url,**kwargs):
             yield httpx.Response(200,content=b'\xff\xd8\xff'+b'x'*50,request=httpx.Request(method,url))
-        with patch('app.media.validate_url',side_effect=lambda url:url),patch('app.source.throttle'),patch('app.media.MAX_BYTES',20),patch('app.media.httpx.Client') as client:
+        with patch('app.media.validate_url',side_effect=lambda url:url),patch('app.media.throttle'),patch('app.media.MAX_BYTES',20),patch('app.media.httpx.Client') as client:
             client.return_value.__enter__.return_value.stream.side_effect=lambda method,url,**kwargs:fake(method,url)
-            with self.assertRaises(ValueError):media.download('https://p16.tiktokcdn.com/image')
+            with self.assertRaises(ValueError):media.download('https://i.ytimg.com/vi/abc/hqdefault.jpg')
         @contextmanager
         def redirect(method,url,**kwargs):
             yield httpx.Response(302,headers={'Location':'http://127.0.0.1/private'},request=httpx.Request(method,url))
-        with patch('app.media.socket.getaddrinfo',return_value=[(2,1,6,'',('8.8.8.8',443))]),patch('app.source.throttle'),patch('app.media.httpx.Client') as client:
+        with patch('app.media.socket.getaddrinfo',return_value=[(2,1,6,'',('8.8.8.8',443))]),patch('app.media.throttle'),patch('app.media.httpx.Client') as client:
             client.return_value.__enter__.return_value.stream.side_effect=redirect
-            with self.assertRaises(ValueError):media.download('https://p16.tiktokcdn.com/image')
-    def test_category_is_sent_to_public_source_and_unknown_category_rejected(self):
-        video=dict(itemInfo=dict(itemID='123',title='Caption thật #food',createTime=1700000000),
-            itemAuthorInfo=dict(handlerName='tester'),itemMetrics=dict(videoViews=50,videoViewsLifeTime=100))
-        with patch('app.source.request',side_effect=[{'lastDailyEndTimestamp':1700000000},{'entityInfos':[video]}]) as request:
-            items,_=source.collect(dict(country='VN',period=7,kind='video',category='11010'))
-            self.assertEqual(request.call_args.kwargs['params']['contentLabelIDs'],'11010')
-            self.assertEqual(items[0]['id'],'v:123')
-        with patch('app.source.request',return_value={'lastDailyEndTimestamp':1700000000}):
-            with self.assertRaises(source.SourceError):source.collect(dict(country='VN',period=7,kind='video',category='unknown'))
+            with self.assertRaises(ValueError):media.download('https://i.ytimg.com/vi/abc/hqdefault.jpg')
 
     def test_sponsorship_is_a_caption_flag_not_an_organic_guarantee(self):
         self.assertTrue(trends.sponsored_caption('#BàiđăngđượctàitrợbởiNestléViệtNam'))
@@ -211,22 +180,6 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(growth_state(dict(kind='video_topic',observed_growth_pct_per_hour=0)),'flat')
         self.assertEqual(growth_state(dict(kind='video_topic',observed_growth_pct_per_hour=None)),'unmeasured')
         self.assertEqual(growth_state(dict(kind='video_topic',observed_growth_pct_per_hour=1.2)),'rising')
-    def test_public_video_parser_preserves_real_counters(self):
-        item=dict(id='123456789',desc='Caption #robot',createTime='1700000000',author={'uniqueId':'tester'},
-                  statsV2={'playCount':'12345','diggCount':'98','commentCount':'7','shareCount':'6'})
-        text='<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">'+json.dumps({'__DEFAULT_SCOPE__':{'webapp.video-detail':{'itemInfo':{'itemStruct':item}}}})+'</script>'
-        parsed=source.parse_video_page(text,'123456789','https://www.tiktok.com/@tester/video/123456789',2)
-        self.assertEqual(parsed['views'],12345)
-        self.assertEqual(parsed['likes'],98)
-        self.assertIsNone(parsed['source_updated_at'])
-        with self.assertRaises(source.SourceError):
-            source.parse_video_page(text,'999','https://www.tiktok.com/video/999',1)
-
-    def test_source_failure_is_not_empty_success(self):
-        with self.assertRaises(source.SourceError):source.normalize_hashtags({'items':[]})
-        with self.assertRaises(source.SourceError):source.integer(None,'views')
-        with self.assertRaises(source.SourceError):source.parse_video_page('<html>login</html>','123','url',1)
-
     def test_hashtag_groups_and_score(self):
         self.assertEqual(trends.hashtags('#AI #ai #fyp #côngnghệ'),['ai','côngnghệ'])
         self.assertGreater(trends.score(1,10000,20),trends.score(10,10000,0))
